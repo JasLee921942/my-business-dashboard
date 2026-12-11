@@ -622,6 +622,13 @@ export default {
 
   // Ask AI (ui/pages/chat.js)
   "Ask AI": "问 AI",
+  // Planned pages (ui/pages/coming-soon.js)
+  "Students": "学生资料",
+  "E-invoice": "电子发票",
+  "Coming soon": "即将推出",
+  "This page is not built yet. Nothing on it is calculated from your Excel.": "这个页面还没做好，上面没有任何内容是从你的 Excel 算出来的。",
+  "A place for student records: names, classes, contact details and enrolment.": "用来放学生资料：姓名、班级、联系方式和报名情况。",
+  "A place to prepare and keep track of e-invoices.": "用来开电子发票，并跟进每张发票的状态。",
   "Ask questions about your own Excel, like chatting with an AI: \"How much did I sell this month?\", \"Who still owes me money?\", \"Write a reminder message\". It uses your own free Gemini key, the same one as AI analysis.": "像跟 AI 聊天一样问你自己的 Excel：「这个月卖了多少？」「谁还欠我钱？」「帮我写一条提醒讯息」。用的是你自己的免费 Gemini 钥匙，跟「AI 分析」同一把。",
   "Paste your Gemini key on the AI analysis page first.": "请先在「AI 分析」页贴上你的 Gemini 钥匙。",
   "+ New conversation": "+ 新对话",
