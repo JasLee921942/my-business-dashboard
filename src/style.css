@@ -8,8 +8,8 @@
   color-scheme: light;
   /* brand */
   --brand: #5A1A2B;        /* 深酒红: emphasis, the reporting date, the dark alert card */
-  --brand-soft: #F3E1E8;   /* rose tint: selected menu item, the main figure's card */
-  --brand-ink: #5A1A2B;    /* text on the rose tint (10:1) */
+  --brand-soft: #D3E5F8;   /* blue tint (was rose): ribbon, selected menu item, the main figure's card */
+  --brand-ink: #163F6E;    /* navy text on the blue tint (8.3:1; secondary text on it ≥ 4.6:1) */
   --gold: #B8963E;         /* 古铜金: decoration only (the infinity logo) */
   --page: #E6F0FA;         /* canvas behind the cards: light blue (Ms Lee Tuition) */
   --surface: #FFFFFF;      /* cards */
@@ -25,7 +25,7 @@
   --btn-hover: #000000;
   /* charts (validated: lightness band, chroma, CVD ΔE ≥ 16, ≥ 3:1 on card) */
   --accent: #93324B;       /* series 1: wine step */
-  --accent-soft: #F3E1E8;
+  --accent-soft: #D3E5F8;
   --series-2: #B08A33;     /* series 2: gold step */
   --series-3: #2370B5;     /* blue */
   --grid: #EEEAE4;
@@ -107,7 +107,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 .sidenav a .ico { color: var(--muted); }
 .sidenav a:hover { background: var(--surface-2); }
 .sidenav a.active { background: var(--brand-soft); color: var(--brand-ink); font-weight: 650; }
-.sidenav a.active .ico { color: var(--brand); }
+.sidenav a.active .ico { color: var(--brand-ink); }
 .sidenav a[hidden] { display: none !important; }
 .nav-label { flex: 1; min-width: 0; }
 .nav-label .en { color: var(--muted); font-size: 12px; font-weight: 400; }
