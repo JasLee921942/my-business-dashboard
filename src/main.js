@@ -19,7 +19,8 @@ import { renderCalendar } from './ui/pages/calendar.js';
 import { renderBrief } from './ui/pages/brief.js';
 import { renderChat } from './ui/pages/chat.js';
 import { renderAbout } from './ui/pages/about.js';
-import { renderStudents, renderEInvoice } from './ui/pages/coming-soon.js';
+import { renderEInvoice } from './ui/pages/coming-soon.js';
+import { renderStudents } from './ui/pages/students.js';
 import { renderExcelStart, restoreWorkbook, pickExcel, forgetExcel, pendingMatch, renderMatchPage } from './ui/pages/excel.js';
 
 // If the records fail their checks (for example after replacing the data), show the
@@ -62,7 +63,7 @@ function boot() {
   registerPage('calendar', guarded(renderCalendar));
   registerPage('brief', guarded(renderBrief));
   registerPage('chat', guarded(renderChat));
-  registerPage('students', renderStudents);
+  registerPage('students', guarded(renderStudents));
   registerPage('einvoice', renderEInvoice);
   registerPage('about', renderAbout);
 

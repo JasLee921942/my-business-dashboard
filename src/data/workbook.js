@@ -40,6 +40,46 @@ export function workbookColumns() {
   }));
 }
 
+// Optional sheet of student records (学生资料), shown on the Students page. It is read as it is,
+// by column name, and is not part of the figures, tasks or matching. Phone numbers and
+// addresses are only shown on the page: Ask AI gets names (as codes), courses and grades.
+const STUDENT_SHEET_NAMES = ['students', 'student', '学生资料', '学生'];
+export const STUDENT_COLUMNS = {
+  name: ['name', 'student name', 'student', '名字', '姓名', '学生姓名', '学生名字'],
+  phone: ['phone', 'contact', 'contact number', 'phone number', 'tel', 'mobile', '联络电话', '联系电话', '电话', '手机'],
+  course: ['course', 'courses', 'class', 'subject', '课程', '科目', '班级'],
+  grade: ['grade', 'year', 'level', 'form', 'standard', '年级', '级别'],
+  address: ['address', 'home address', '地址', '住址'],
+};
+
+// The Students sheet's rows from every sheet of a workbook ([{ name, rows }]), or null.
+export function studentSheet(all = []) {
+  const found = all.find(s => STUDENT_SHEET_NAMES.includes(String(s.name).trim().toLowerCase()));
+  return found ? found.rows : null;
+}
+
+// Adds the Students sheet (if the workbook has one) to the sheets that are stored.
+export function withStudents(sheets, all) {
+  const rows = studentSheet(all);
+  return rows ? { ...sheets, Students: rows } : sheets;
+}
+
+// Students sheet rows (first row = column names) → [{ id, name, phone, course, grade, address }].
+// Empty rows are skipped; id is the row number in the sheet ("row 2", …).
+export function readStudents(rows) {
+  if (!Array.isArray(rows) || !rows.length) return { found: false, students: [], columns: [] };
+  const header = (rows[0] || []).map(v => String(v ?? '').trim().toLowerCase());
+  const index = Object.fromEntries(Object.entries(STUDENT_COLUMNS).map(([key, names]) => [key, header.findIndex(hd => names.includes(hd))]));
+  const columns = Object.keys(STUDENT_COLUMNS).filter(k => index[k] !== -1);
+  const students = [];
+  rows.slice(1, WORKBOOK_LIMITS.rowsPerSheet + 1).forEach((row, i) => {
+    const s = { id: `S${i + 2}` };
+    for (const key of Object.keys(STUDENT_COLUMNS)) s[key] = index[key] === -1 ? '' : String(row?.[index[key]] ?? '').trim();
+    if (columns.some(k => s[k])) students.push(s);
+  });
+  return { found: true, students, columns };
+}
+
 // A cell as the mapping expects it: dates become 'YYYY-MM-DD', blanks become ''.
 export function cellValue(v) {
   if (v instanceof Date) return Number.isNaN(v.getTime()) ? '' : v.toISOString().slice(0, 10);
@@ -64,7 +104,8 @@ export async function readWorkbook(arrayBuffer) {
     if (rows) sheets[name] = rows.map(r => r.map(cellValue));
     else missing.push(name);
   }
-  return { sheets, missing, all: all.map(s => ({ name: String(s.sheet), rows: s.data.map(r => r.map(cellValue)) })) };
+  const allSheets = all.map(s => ({ name: String(s.sheet), rows: s.data.map(r => r.map(cellValue)) }));
+  return { sheets: withStudents(sheets, allSheets), missing, all: allSheets };
 }
 
 // The business profile for a workbook: the training layout, minus optional columns the
@@ -138,6 +179,7 @@ export function workbookScenario({ fileName, loadedAt, sheets, missing = [], abs
   const firstSale = (records.sales || []).map(s => s.date).filter(Boolean).sort()[0];
   const team = [...new Set((records.customers || []).map(c => c.owner).filter(Boolean))].sort();
   profile.business.team = team;
+  const students = readStudents(sheets.Students);
   return Object.freeze({
     key: `${MY_EXCEL}/day1`,
     businessId: MY_EXCEL,
@@ -152,7 +194,17 @@ export function workbookScenario({ fileName, loadedAt, sheets, missing = [], abs
     source: { fileName, loadedAt, counts: Object.fromEntries(SHEETS.map(s => [s, Math.max(0, (sheets[s] || []).length - 1)])), absent: [...absent], matched },
     // New kinds of records a student adds (appointments, expenses…): Ask AI reads them with no
     // further change. Shape: briefs/chat-tools.js (top of the file). Empty in the starter.
-    extraTables: {},
+    // The optional Students sheet: the Students page shows it all; Ask AI gets no phones or addresses.
+    students,
+    extraTables: students.students.length ? {
+      students: {
+        label: 'Students',
+        about: 'one row per student, from the Students sheet',
+        fields: ['id', 'name', 'course', 'grade'],
+        rows: students.students.map(({ id, name, course, grade }) => ({ id, name, course, grade })),
+        names: ['name'],
+      },
+    } : {},
   });
 }
 

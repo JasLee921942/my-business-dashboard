@@ -8,7 +8,7 @@ import { h, t, add, modal, toast } from '../dom.js';
 import { pageHead } from '../components.js';
 import { view, defaultFilters } from '../view-state.js';
 import { navigate, rerender } from '../router.js';
-import { readWorkbook, workbookScenario, workbookColumns, MY_EXCEL } from '../../data/workbook.js';
+import { readWorkbook, workbookScenario, workbookColumns, withStudents, MY_EXCEL } from '../../data/workbook.js';
 import { ROLE_TEXT, ABSENT_TEXT, FIELD_TEXT, OPTION_TEXT, VALUE_TEXT } from './match-text.js';
 import { ROLES, OPTIONAL_ROLES, roleFields, guessMatching, closestMatching, refreshValues, chooseSheet, chooseColumn, chooseValue, openQuestions, applyMatching, workbookSignature } from '../../data/matching.js';
 import { setWorkbookScenario, loadScenario } from '../../data/scenarios.js';
@@ -80,7 +80,8 @@ export async function openExcel(file, { rematch = false } = {}) {
 // Reads the pending workbook with its matching; on problems, the matching page lists them.
 function finishMatching() {
   const p = pending;
-  const { sheets, absent } = applyMatching(p.all, p.matching);
+  const { sheets: matched, absent } = applyMatching(p.all, p.matching);
+  const sheets = withStudents(matched, p.all);
   const scenario = workbookScenario({ fileName: p.fileName, loadedAt: p.loadedAt, sheets, absent, matched: true });
   if (!scenario.ok) { p.problems = errorsOf(scenario); navigate('overview'); return false; }
   view.store.setMatching(p.signature, p.matching);
